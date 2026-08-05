@@ -1,0 +1,212 @@
+/* ==========================================================================
+   DentalCRM - Estilos Globales, Animaciones y Transiciones de Alto Nivel
+   ========================================================================== */
+
+/* Transiciones fluidas en SPA */
+.tab-view {
+    animation: fadeIn 0.4s ease-out forwards;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Efectos de Hover & Enfoque de Sidebar */
+.sidebar-tab-btn {
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sidebar-tab-btn.active {
+    background-color: rgb(15 118 110); /* teal-700 */
+    color: #ffffff;
+}
+
+/* Estilización personalizada de Barras de Desplazamiento */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* Onboarding Transition Animation Classes */
+.onboarding-step {
+    transition: opacity 0.35s ease-in-out, transform 0.35s ease-in-out;
+}
+
+/* Grid layout help for scheduler visual rows */
+.grid-cols-16 {
+    grid-template-columns: repeat(16, minmax(0, 1fr));
+}
+
+@media (max-width: 640px) {
+    .grid-cols-16 {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+}
+
+/* ==========================================================================
+   ODONTOGRAMA FDI INTERACTIVO (CSS)
+   ========================================================================== */
+
+/* Tarjeta individual de diente */
+.tooth-card {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    padding: 0.5rem;
+    display: flex;
+    flex-col: column;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    user-select: none;
+}
+
+.tooth-card:hover {
+    border-color: #0d9488;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+/* Contenedor del SVG de 5 superficies */
+.tooth-svg-wrapper {
+    position: relative;
+    width: 32px;
+    height: 32px;
+}
+
+/* Polígonos SVG del Diente */
+.tooth-surface {
+    fill: #f8fafc; /* Slate-50 default background */
+    stroke: #94a3b8; /* Slate-400 stroke */
+    stroke-width: 1.5;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.tooth-surface:hover {
+    stroke: #0d9488;
+    filter: brightness(0.95);
+}
+
+/* Colores de diagnóstico anatómico dental */
+.tooth-surface.status-none {
+    fill: #f8fafc;
+}
+
+.tooth-surface.status-caries {
+    fill: #ef4444; /* Rojo */
+    stroke: #b91c1c;
+}
+
+.tooth-surface.status-restored {
+    fill: #3b82f6; /* Azul */
+    stroke: #1d4ed8;
+}
+
+.tooth-surface.status-endodontic {
+    fill: #10b981; /* Verde */
+    stroke: #047857;
+}
+
+.tooth-surface.status-missing {
+    fill: #27272a; /* Negro zinc */
+    stroke: #09090b;
+}
+
+.tooth-surface.status-sealant {
+    fill: #f59e0b; /* Amarillo ámbar */
+    stroke: #b45309;
+}
+
+/* ==========================================================================
+   HOJA DE ESTILOS OPTIMIZADA PARA IMPRESIÓN (PDF/PRINT)
+   ========================================================================== */
+@media print {
+    /* Ocultar barra lateral de navegación, cabecera de la aplicación y botones de control */
+    aside,
+    header,
+    #invoice-actions-footer,
+    #onboarding-overlay,
+    .sidebar-tab-btn,
+    button {
+        display: none !important;
+    }
+
+    /* Forzar que el contenido de impresión use toda la pantalla de manera limpia */
+    body,
+    #app-root,
+    main,
+    #spa-content {
+        background-color: #ffffff !important;
+        overflow: visible !important;
+        height: auto !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* Mostrar únicamente el contenedor de la factura */
+    #tab-billing {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    #billing-detail-panel {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+    }
+
+    #invoice-printable-area {
+        display: block !important;
+        width: 100% !important;
+        page-break-inside: avoid;
+    }
+
+    /* Ocultar la lista de presupuestos lateral */
+    #tab-billing > div > div > div:first-child {
+        display: none !important;
+    }
+
+    /* Maximizar la columna de detalles */
+    #tab-billing > div > div {
+        grid-template-columns: 1fr !important;
+    }
+
+    /* Mejorar contrastes de texto y tablas para papel */
+    .text-slate-500, .text-slate-400 {
+        color: #475569 !important;
+    }
+
+    .bg-slate-50 {
+        background-color: #f1f5f9 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .border-b, .border-t {
+        border-color: #cbd5e1 !important;
+    }
+}

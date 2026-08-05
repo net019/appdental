@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DentalCRM - Gestión Dental Profesional</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        teal: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            200: '#99f6e4',
+                            300: '#5eead4',
+                            400: '#2dd4bf',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a',
+                        },
+                        slate: {
+                            900: '#0f172a'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="h-full font-['Poppins',sans-serif] text-slate-800 antialiased flex flex-col overflow-hidden">
+
+    <!-- SPA Root Container -->
+    <div id="app-root" class="flex h-full w-full overflow-hidden relative">
+
+        <!-- ========================================== -->
+        <!-- ONBOARDING WIZARD & CALIBRATION OVERLAY -->
+        <!-- ========================================== -->
+        <div id="onboarding-overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900 bg-opacity-95 overflow-y-auto p-4 hidden">
+            <!-- Onboarding Wizard Card -->
+            <div id="onboarding-card" class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden flex flex-col transform transition-all duration-300 scale-95 opacity-0">
+
+                <!-- Wizard Header -->
+                <div class="bg-gradient-to-r from-teal-600 to-teal-800 p-6 text-white text-center relative">
+                    <div class="absolute top-4 left-6 flex items-center gap-2">
+                        <i class="fa-solid fa-tooth text-2xl animate-bounce"></i>
+                        <span class="font-bold text-lg tracking-wider">DentalCRM</span>
+                    </div>
+                    <h2 class="text-2xl font-bold mt-4">Bienvenido a su CRM Dental</h2>
+                    <p class="text-teal-100 text-sm mt-1">Configure su espacio de trabajo profesional en solo unos pasos</p>
+
+                    <!-- Steps Indicator -->
+                    <div class="flex justify-center items-center gap-2 mt-6">
+                        <span class="step-dot w-3 h-3 rounded-full bg-white transition-all duration-300" data-step="1"></span>
+                        <span class="step-line w-8 h-0.5 bg-teal-400"></span>
+                        <span class="step-dot w-3 h-3 rounded-full bg-teal-400 transition-all duration-300" data-step="2"></span>
+                        <span class="step-line w-8 h-0.5 bg-teal-400"></span>
+                        <span class="step-dot w-3 h-3 rounded-full bg-teal-400 transition-all duration-300" data-step="3"></span>
+                        <span class="step-line w-8 h-0.5 bg-teal-400"></span>
+                        <span class="step-dot w-3 h-3 rounded-full bg-teal-400 transition-all duration-300" data-step="4"></span>
+                    </div>
+                </div>
+
+                <!-- Wizard Body / Steps Container -->
+                <div class="p-8 flex-1 overflow-y-auto" style="max-height: 60vh;">
+
+                    <!-- STEP 1: País y Moneda -->
+                    <div class="onboarding-step" data-step="1">
+                        <h3 class="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                            <span class="bg-teal-100 text-teal-800 w-7 h-7 rounded-full flex items-center justify-center font-bold text-sm">1</span>
+                            País y Configuración de Moneda
+                        </h3>
+                        <p class="text-slate-500 text-sm mb-6">Seleccione su país para preconfigurar los formatos de moneda predeterminados. Puede personalizarlos a su gusto.</p>
+
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">País de Operación</label>
+                                <select id="ob-country" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-all">
+                                    <option value="ES" data-currency="€" data-sep-dec="," data-sep-thousand=".">España (€)</option>
+                                    <option value="MX" data-currency="$" data-sep-dec="." data-sep-thousand="," selected>México ($)</option>
+                                    <option value="CO" data-currency="$" data-sep-dec="," data-sep-thousand=".">Colombia (COP$)</option>
+                                    <option value="AR" data-currency="$" data-sep-dec="," data-sep-thousand=".">Argentina ($)</option>
+                                    <option value="CL" data-currency="$" data-sep-dec="," data-sep-thousand=".">Chile (CLP$)</option>
+                                    <option value="PE" data-currency="S/." data-sep-dec="." data-sep-thousand=",">Perú (S/.)</option>
+                                    <option value="BO" data-currency="Bs." data-sep-dec="," data-sep-thousand=".">Bolivia (Bs.)</option>
+                                    <option value="EC" data-currency="$" data-sep-dec="." data-sep-thousand=",">Ecuador ($)</option>
+                                    <option value="VE" data-currency="Bs.S" data-sep-dec="," data-sep-thousand=".">Venezuela (Bs.S)</option>
+                                    <option value="GT" data-currency="Q" data-sep-dec="." data-sep-thousand=",">Guatemala (Q)</option>
+                                    <option value="UY" data-currency="$U" data-sep-dec="," data-sep-thousand=".">Uruguay ($U)</option>
+                                    <option value="CR" data-currency="₡" data-sep-dec="," data-sep-thousand=".">Costa Rica (₡)</option>
+                                    <option value="PA" data-currency="B/." data-sep-dec="." data-sep-thousand=",">Panamá (B/.)</option>
+                                    <option value="HN" data-currency="L" data-sep-dec="." data-sep-thousand=",">Honduras (L)</option>
+                                    <option value="NI" data-currency="C$" data-sep-dec="." data-sep-thousand=",">Nicaragua (C$)</option>
+                                    <option value="SV" data-currency="$" data-sep-dec="." data-sep-thousand=",">El Salvador ($)</option>
+                                    <option value="PY" data-currency="₲" data-sep-dec="," data-sep-thousand=".">Paraguay (₲)</option>
+                                    <option value="DO" data-currency="RD$" data-sep-dec="." data-sep-thousand=",">República Dominicana (RD$)</option>
+                                </select>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Símbolo Monetario</label>
+                                    <input type="text" id="ob-currency-symbol" value="$" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-all">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Separador de Decimales</label>
+                                    <select id="ob-currency-dec" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-all">
+                                        <option value=".">Punto (.)</option>
+                                        <option value=",">Coma (,)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Separador de Miles</label>
+                                    <select id="ob-currency-thousand" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-all">
+                                        <option value=",">Coma (,)</option>
+                                        <option value=".">Punto (.)</option>
+                                        <option value=" ">Espacio ( )</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="bg-teal-50 p-3 rounded-lg border border-teal-100 flex items-center justify-between">
+                                <span class="text-xs text-teal-800 font-medium">Vista previa de formato de cobros:</span>
+                                <span id="ob-currency-preview" class="text-sm font-bold text-teal-600">$ 12,345.67</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STEP 2: Datos de la Clínica -->
+                    <div class="onboarding-step hidden" data-step="2">
+                        <h3 class="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                            <span class="bg-teal-100 text-teal-800 w-7 h-7 rounded-full flex items-center justify-center font-bold text-sm">2</span>
+                            Identificación de la Clínica
+                        </h3>
+                        <p class="text-slate-500 text-sm mb-6">Esta información aparecerá en sus presupuestos, facturas impresas, y recordatorios automáticos de WhatsApp.</p>
+
+                        <div class="space-y-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Nombre del Centro Dental *</label>
+                                    <input type="text" id="ob-clinic-name" required placeholder="Ej. Dental Care Premium" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-all">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Odontólogo Principal *</label>
+                                    <input type="text" id="ob-doctor-name" required placeholder="Ej. Dr. Alejandro Ruiz" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-all">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Registro / Cédula Profesional *</label>
+                                    <input type="text" id="ob-clinic-license" required placeholder="Ej. CED-9831048-D" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-all">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Dirección Física</label>
+                                    <input type="text" id="ob-clinic-address" placeholder="Ej. Av. Reforma 450, Piso 3" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-all">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Teléfono Fijo</label>
+                                    <input type="text" id="ob-clinic-phone" placeholder="Ej. +52 55 1234 5678" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-all">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">WhatsApp de Contacto *</label>
+                                    <input type="text" id="ob-clinic-whatsapp" required placeholder="Ej. 5215512345678 (con código de país)" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-all">
+                                    <p class="text-[10px] text-slate-400 mt-1">Sin espacios ni símbolos (+). Ej: 34600111222 para España, 5215511112222 para México.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STEP 3: Cargar/Elegir Logo -->
+                    <div class="onboarding-step hidden" data-step="3">
+                        <h3 class="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                            <span class="bg-teal-100 text-teal-800 w-7 h-7 rounded-full flex items-center justify-center font-bold text-sm">3</span>
+                            Identidad Visual y Logotipo
+                        </h3>
+                        <p class="text-slate-500 text-sm mb-6">Suba el logotipo de su clínica dental o seleccione uno de nuestros diseños predefinidos profesionales.</p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Custom upload -->
+                            <div class="border-2 border-dashed border-slate-300 hover:border-teal-500 rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer transition-all relative group" id="ob-logo-upload-container">
+                                <input type="file" id="ob-logo-file" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer">
+                                <div id="ob-upload-preview" class="flex flex-col items-center">
+                                    <i class="fa-solid fa-cloud-arrow-up text-3xl text-slate-400 group-hover:text-teal-500 mb-2 transition-all"></i>
+                                    <span class="text-xs font-semibold text-slate-700">Subir Logotipo Propio</span>
+                                    <span class="text-[10px] text-slate-400 mt-1">Formatos recomendados: PNG, JPG (máx. 2MB)</span>
+                                </div>
+                            </div>
+
+                            <!-- Presets grid -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Diseños Profesionales Listos</label>
+                                <div class="grid grid-cols-3 gap-2" id="ob-logo-presets">
+                                    <!-- Preset 1 -->
+                                    <div class="logo-preset border rounded-lg p-2 flex flex-col items-center justify-center cursor-pointer hover:border-teal-500 transition-all border-teal-500 bg-teal-50" data-preset-icon="fa-tooth" data-preset-color="text-teal-600">
+                                        <i class="fa-solid fa-tooth text-2xl text-teal-600"></i>
+                                        <span class="text-[9px] font-semibold text-slate-500 mt-1 text-center">Clásico Teal</span>
+                                    </div>
+                                    <!-- Preset 2 -->
+                                    <div class="logo-preset border rounded-lg p-2 flex flex-col items-center justify-center cursor-pointer hover:border-teal-500 transition-all border-slate-200" data-preset-icon="fa-kit-medical" data-preset-color="text-emerald-500">
+                                        <i class="fa-solid fa-kit-medical text-2xl text-emerald-500"></i>
+                                        <span class="text-[9px] font-semibold text-slate-500 mt-1 text-center">Salud Emerald</span>
+                                    </div>
+                                    <!-- Preset 3 -->
+                                    <div class="logo-preset border rounded-lg p-2 flex flex-col items-center justify-center cursor-pointer hover:border-teal-500 transition-all border-slate-200" data-preset-icon="fa-shield-halved" data-preset-color="text-blue-500">
+                                        <i class="fa-solid fa-shield-halved text-2xl text-blue-500"></i>
+                                        <span class="text-[9px] font-semibold text-slate-500 mt-1 text-center">Dental Segura</span>
+                                    </div>
+                                    <!-- Preset 4 -->
+                                    <div class="logo-preset border rounded-lg p-2 flex flex-col items-center justify-center cursor-pointer hover:border-teal-500 transition-all border-slate-200" data-preset-icon="fa-face-smile" data-preset-color="text-amber-500">
+                                        <i class="fa-solid fa-face-smile text-2xl text-amber-500"></i>
+                                        <span class="text-[9px] font-semibold text-slate-500 mt-1 text-center">Estética Amber</span>
+                                    </div>
+                                    <!-- Preset 5 -->
+                                    <div class="logo-preset border rounded-lg p-2 flex flex-col items-center justify-center cursor-pointer hover:border-teal-500 transition-all border-slate-200" data-preset-icon="fa-heart" data-preset-color="text-rose-500">
+                                        <i class="fa-solid fa-heart text-2xl text-rose-500"></i>
+                                        <span class="text-[9px] font-semibold text-slate-500 mt-1 text-center">Cuidado Rose</span>
+                                    </div>
+                                    <!-- Preset 6 -->
+                                    <div class="logo-preset border rounded-lg p-2 flex flex-col items-center justify-center cursor-pointer hover:border-teal-500 transition-all border-slate-200" data-preset-icon="fa-sparkles" data-preset-color="text-violet-500">
+                                        <i class="fa-solid fa-wand-magic-sparkles text-2xl text-violet-500"></i>
+                                        <span class="text-[9px] font-semibold text-slate-500 mt-1 text-center">Blanquea Violet</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STEP 4: Calibración Animada -->
+                    <div class="onboarding-step hidden text-center py-6" data-step="4">
+                        <div class="mb-6 relative flex justify-center">
+                            <!-- Calibration Spinning rings -->
+                            <div class="relative w-28 h-28 flex items-center justify-center">
+                                <div class="absolute inset-0 border-4 border-teal-100 rounded-full"></div>
+                                <div class="absolute inset-0 border-4 border-t-teal-600 border-l-teal-600 rounded-full animate-spin"></div>
+                                <i class="fa-solid fa-gears text-4xl text-teal-600 animate-pulse"></i>
+                            </div>
+                        </div>
+
+                        <h3 class="text-xl font-bold text-slate-800">Calibrando e Instalando DentalCRM</h3>
+                        <p class="text-slate-500 text-sm mt-2 max-w-md mx-auto">Nuestro motor está estructurando su espacio de trabajo personalizado, cargando los módulos de alta fidelidad, la base de datos anatómica del odontograma FDI y las plantillas.</p>
+
+                        <!-- Progress Bar -->
+                        <div class="w-full bg-slate-100 rounded-full h-3 mt-6 relative overflow-hidden">
+                            <div id="calibration-progress-bar" class="bg-teal-600 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+
+                        <!-- Calibration Logs -->
+                        <div class="mt-4 h-12 flex items-center justify-center">
+                            <p id="calibration-log-text" class="text-xs font-semibold text-teal-700 bg-teal-50 px-4 py-2 rounded-full border border-teal-100 animate-pulse">Inicializando motor de base de datos...</p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Wizard Footer / Navigation -->
+                <div id="onboarding-footer" class="bg-slate-50 px-8 py-4 border-t border-slate-200 flex justify-between items-center">
+                    <button id="ob-btn-prev" class="px-4 py-2 border border-slate-300 rounded-lg text-sm text-slate-600 hover:bg-slate-100 font-medium transition-all hidden">Anterior</button>
+                    <div class="flex-1"></div>
+                    <button id="ob-btn-next" class="px-6 py-2 bg-teal-600 hover:bg-teal-700 text-white font-medium rounded-lg text-sm shadow-md shadow-teal-600/20 hover:shadow-teal-700/30 transition-all flex items-center gap-2">
+                        Siguiente
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- MAIN NAVIGATION SIDEBAR (SPA) -->
+        <!-- ========================================== -->
+        <aside class="w-64 bg-slate-900 text-slate-300 flex flex-col flex-shrink-0 border-r border-slate-800 select-none z-20">
+            <!-- Brand Logo Header -->
+            <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div id="sidebar-logo-container" class="w-10 h-10 rounded-xl bg-teal-600 flex items-center justify-center text-white text-xl">
+                        <i class="fa-solid fa-tooth"></i>
+                    </div>
+                    <div>
+                        <h1 id="sidebar-clinic-name" class="font-bold text-sm text-white truncate max-w-[130px]">Mi Clínica</h1>
+                        <p id="sidebar-doctor-name" class="text-[10px] text-teal-400 truncate max-w-[130px]">Odontólogo Principal</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
+                <button data-target-tab="dashboard" class="sidebar-tab-btn flex items-center gap-3 w-full px-4 py-3 rounded-xl text-sm font-medium transition-all hover:bg-slate-800 hover:text-white bg-slate-800 text-white">
+                    <i class="fa-solid fa-chart-pie text-teal-400 w-5 text-center"></i>
+                    <span>Dashboard Clínico</span>
+                </button>
+                <button data-target-tab="patients" class="sidebar-tab-btn flex items-center gap-3 w-full px-4 py-3 rounded-xl text-sm font-medium transition-all hover:bg-slate-800 hover:text-white text-slate-400">
+                    <i class="fa-solid fa-user-injured text-slate-400 w-5 text-center"></i>
+                    <span>Pacientes y Ficha</span>
+                </button>
+                <button data-target-tab="agenda" class="sidebar-tab-btn flex items-center gap-3 w-full px-4 py-3 rounded-xl text-sm font-medium transition-all hover:bg-slate-800 hover:text-white text-slate-400">
+                    <i class="fa-solid fa-calendar-days text-slate-400 w-5 text-center"></i>
+                    <span>Agenda y Citas</span>
+                </button>
+                <button data-target-tab="whatsapp" class="sidebar-tab-btn flex items-center gap-3 w-full px-4 py-3 rounded-xl text-sm font-medium transition-all hover:bg-slate-800 hover:text-white text-slate-400">
+                    <i class="fa-brands fa-whatsapp text-slate-400 w-5 text-center text-lg"></i>
+                    <span>Módulo WhatsApp</span>
+                </button>
+                <button data-target-tab="billing" class="sidebar-tab-btn flex items-center gap-3 w-full px-4 py-3 rounded-xl text-sm font-medium transition-all hover:bg-slate-800 hover:text-white text-slate-400">
+                    <i class="fa-solid fa-file-invoice-dollar text-slate-400 w-5 text-center"></i>
+                    <span>Presupuesto y Caja</span>
+                </button>
+                <div class="h-[1px] bg-slate-800 my-4"></div>
+                <button data-target-tab="config" class="sidebar-tab-btn flex items-center gap-3 w-full px-4 py-3 rounded-xl text-sm font-medium transition-all hover:bg-slate-800 hover:text-white text-slate-400">
+                    <i class="fa-solid fa-sliders text-slate-400 w-5 text-center"></i>
+                    <span>Configuración</span>
+                </button>
+            </nav>
+
+            <!-- Bottom User Badge & Calibration Indicator -->
+            <div class="p-4 border-t border-slate-800 bg-slate-950/40 text-center">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
+                    CRM Calibrado & Online
+                </span>
+            </div>
+        </aside>
+
+        <!-- ========================================== -->
+        <!-- VIEW CONTAINERS -->
+        <!-- ========================================== -->
+        <main class="flex-1 flex flex-col overflow-hidden">
+            <!-- Header Topbar -->
+            <header class="h-16 border-b border-slate-200 bg-white flex items-center justify-between px-6 select-none flex-shrink-0">
+                <h2 id="view-title" class="text-xl font-bold text-slate-800">Dashboard Clínico</h2>
+                <div class="flex items-center gap-4">
+                    <!-- Current Date Display -->
+                    <div class="text-right hidden sm:block">
+                        <p id="topbar-date" class="text-sm font-semibold text-slate-800">Cargando...</p>
+                        <p class="text-[10px] text-slate-500 uppercase tracking-wider font-bold">Estado Realtime</p>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Inner SPA Scrollable Area -->
+            <div id="spa-content" class="flex-1 overflow-y-auto p-6 relative">
+
+                <!-- ========================================== -->
+                <!-- VIEW 1: DASHBOARD -->
+                <!-- ========================================== -->
+                <div id="tab-dashboard" class="tab-view space-y-6">
+                    <!-- Dashboard KPI Cards Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                        <!-- KPI 1 -->
+                        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between hover:shadow-md transition-all duration-300">
+                            <div>
+                                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Pacientes Registrados</p>
+                                <h3 id="kpi-total-patients" class="text-3xl font-extrabold text-slate-800 mt-1">0</h3>
+                                <p class="text-[10px] text-teal-600 font-semibold mt-1"><i class="fa-solid fa-arrow-up"></i> Ficha activa completa</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-user-injured"></i>
+                            </div>
+                        </div>
+                        <!-- KPI 2 -->
+                        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between hover:shadow-md transition-all duration-300">
+                            <div>
+                                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Citas para Hoy</p>
+                                <h3 id="kpi-today-appointments" class="text-3xl font-extrabold text-slate-800 mt-1">0</h3>
+                                <p class="text-[10px] text-amber-600 font-semibold mt-1"><i class="fa-solid fa-clock"></i> En consulta / Agenda</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-calendar-check"></i>
+                            </div>
+                        </div>
+                        <!-- KPI 3 -->
+                        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between hover:shadow-md transition-all duration-300">
+                            <div>
+                                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Ingresos del Mes</p>
+                                <h3 id="kpi-monthly-earnings" class="text-3xl font-extrabold text-slate-800 mt-1">$ 0</h3>
+                                <p class="text-[10px] text-emerald-600 font-semibold mt-1"><i class="fa-solid fa-wallet"></i> Facturado e ingresado</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-circle-dollar-to-slot"></i>
+                            </div>
+                        </div>
+                        <!-- KPI 4 -->
+                        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between hover:shadow-md transition-all duration-300">
+                            <div>
+                                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Presupuestos Pendientes</p>
+                                <h3 id="kpi-pending-budgets" class="text-3xl font-extrabold text-slate-800 mt-1">0</h3>
+                                <p class="text-[10px] text-rose-500 font-semibold mt-1"><i class="fa-solid fa-file-circle-exclamation"></i> Por aprobar/cobrar</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-file-invoice"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chart & Overview Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Left Chart Column -->
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 lg:col-span-2 space-y-4">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                                <div>
+                                    <h4 class="font-bold text-slate-800">Estadísticas Financieras y Tratamientos</h4>
+                                    <p class="text-xs text-slate-500">Historial dinámico de ingresos y planes aplicados en la clínica</p>
+                                </div>
+                                <span class="text-xs font-semibold px-2 py-1 rounded bg-teal-50 text-teal-600 border border-teal-100">Chart.js Calibrado</span>
+                            </div>
+                            <!-- Interactive Chart Canvas -->
+                            <div class="relative h-64 w-full">
+                                <canvas id="dashboard-chart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Right Actions/Logs Column -->
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col space-y-4">
+                            <h4 class="font-bold text-slate-800 border-b border-slate-100 pb-4">Actividad Dental de Hoy</h4>
+                            <!-- Today list -->
+                            <div class="flex-1 overflow-y-auto space-y-3" id="dashboard-today-list" style="max-height: 250px;">
+                                <!-- Will be loaded dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- VIEW 2: PATIENTS & CLINICAL HISTORY -->
+                <!-- ========================================== -->
+                <div id="tab-patients" class="tab-view space-y-6 hidden">
+
+                    <!-- Search Header Block -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div class="flex-1 relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                            </span>
+                            <input type="text" id="patient-search-input" placeholder="Buscar paciente por nombre, RUT, cédula o teléfono..." class="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-all text-sm">
+                        </div>
+                        <button id="btn-add-patient-modal" class="px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-xl text-sm shadow-md shadow-teal-600/10 hover:shadow-teal-700/20 transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-user-plus"></i>
+                            Nuevo Paciente
+                        </button>
+                    </div>
+
+                    <!-- Patient Records Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Patient Cards List (Left Column) -->
+                        <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col max-h-[550px]">
+                            <div class="bg-slate-50 px-4 py-3 border-b border-slate-100 flex justify-between items-center flex-shrink-0">
+                                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Directorio Dental</span>
+                                <span id="patient-count-badge" class="bg-teal-100 text-teal-800 text-xs px-2 py-0.5 rounded-full font-bold">0</span>
+                            </div>
+                            <div id="patient-list-container" class="flex-1 overflow-y-auto divide-y divide-slate-100">
+                                <!-- Loaded via app.js -->
+                            </div>
+                        </div>
+
+                        <!-- Full Patient Clinical Chart / Ficha Médica (Right Column) -->
+                        <div id="clinical-record-card" class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col hidden">
+                            <!-- Selected Patient Profile Bar -->
+                            <div class="p-6 border-b border-slate-100 bg-slate-50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                                <div>
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-12 h-12 rounded-xl bg-teal-600 text-white flex items-center justify-center text-xl font-bold" id="cr-avatar">
+                                            PT
+                                        </div>
+                                        <div>
+                                            <h3 class="text-lg font-bold text-slate-800" id="cr-fullname">Cargando...</h3>
+                                            <p class="text-xs text-slate-500" id="cr-meta-sub">ID: ... | Tel: ...</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button id="cr-btn-edit" class="px-3.5 py-1.5 border border-slate-300 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-all">
+                                        <i class="fa-solid fa-pen-to-square"></i> Editar Paciente
+                                    </button>
+                                    <button id="cr-btn-delete" class="px-3.5 py-1.5 border border-red-200 text-red-600 hover:bg-red-50 rounded-lg text-xs font-semibold transition-all">
+                                        <i class="fa-solid fa-trash-can"></i> Eliminar
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Tabs inside Clinical Record -->
+                            <div class="flex border-b border-slate-100 px-6 bg-white select-none">
+                                <button id="tab-cr-anamnesis" class="tab-cr-btn border-b-2 border-teal-600 text-teal-600 font-semibold py-3 text-sm mr-6 transition-all">
+                                    <i class="fa-solid fa-clipboard-list mr-1"></i> Anamnesis e Historial
+                                </button>
+                                <button id="tab-cr-odontogram" class="tab-cr-btn border-b-2 border-transparent text-slate-500 font-medium py-3 text-sm mr-6 transition-all">
+                                    <i class="fa-solid fa-tooth mr-1"></i> Odontograma FDI
+                                </button>
+                                <button id="tab-cr-timeline" class="tab-cr-btn border-b-2 border-transparent text-slate-500 font-medium py-3 text-sm transition-all">
+                                    <i class="fa-solid fa-clock-rotate-left mr-1"></i> Línea de Visitas
+                                </button>
+                            </div>
+
+                            <!-- Clinical Record Panel Container -->
+                            <div class="p-6 flex-1 overflow-y-auto max-h-[480px]">
+
+                                <!-- PANEL 1: ANAMNESIS & ALLERGIES -->
+                                <div id="panel-cr-anamnesis" class="space-y-4">
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div class="border border-slate-100 p-4 rounded-xl bg-slate-50/55">
+                                            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-2">Historial Médico & Alergias</span>
+                                            <div id="cr-allergies-box" class="text-sm font-semibold text-rose-600 bg-rose-50 border border-rose-100 p-3 rounded-lg mb-3">
+                                                Alergias: Penicilina
+                                            </div>
+                                            <p class="text-sm text-slate-600 mt-1" id="cr-anamnesis-med">Medicamentos clínicos activos: Ninguno registrado</p>
+                                        </div>
+
+                                        <div class="border border-slate-100 p-4 rounded-xl bg-slate-50/55">
+                                            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-2">Antecedentes Odontológicos</span>
+                                            <p class="text-sm text-slate-700" id="cr-odontology-background">Anestesia normal, propenso a encías inflamadas, bruxismo nocturno.</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Quick Actions on Clinical Record -->
+                                    <div class="bg-teal-50 p-4 rounded-xl border border-teal-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                                        <div>
+                                            <h5 class="text-xs font-bold text-teal-800">Actualizar Expediente Médico</h5>
+                                            <p class="text-[11px] text-teal-600">Actualice rápidamente los datos clínicos, patologías de fondo y notas de anamnesis.</p>
+                                        </div>
+                                        <button id="cr-btn-update-anamnesis" class="px-4 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-semibold shadow-sm transition-all">
+                                            Modificar Ficha
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- PANEL 2: ODONTOGRAMA ANATÓMICO FDI INTERACTIVO -->
+                                <div id="panel-cr-odontogram" class="space-y-6 hidden">
+                                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                                        <div>
+                                            <h4 class="font-bold text-slate-800 text-sm">Odontograma Universal FDI</h4>
+                                            <p class="text-xs text-slate-500">Haga clic en una superficie dental (Centro, Norte, Sur, Izquierda, Derecha) para cambiar diagnóstico.</p>
+                                        </div>
+                                        <!-- Dental status palette selector -->
+                                        <div class="flex flex-wrap items-center gap-2 bg-slate-50 p-1.5 rounded-lg border border-slate-200">
+                                            <button data-status="caries" class="status-selector-btn flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold bg-red-100 text-red-700 border-2 border-red-500">
+                                                <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> Caries
+                                            </button>
+                                            <button data-status="restored" class="status-selector-btn flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold bg-blue-100 text-blue-700 border-2 border-transparent">
+                                                <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Obturado
+                                            </button>
+                                            <button data-status="endodontic" class="status-selector-btn flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold bg-emerald-100 text-emerald-700 border-2 border-transparent">
+                                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Endodoncia
+                                            </button>
+                                            <button data-status="missing" class="status-selector-btn flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold bg-zinc-100 text-zinc-700 border-2 border-transparent">
+                                                <span class="w-2.5 h-2.5 rounded-full bg-zinc-800"></span> Ausente
+                                            </button>
+                                            <button data-status="sealant" class="status-selector-btn flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold bg-amber-100 text-amber-700 border-2 border-transparent">
+                                                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Sellante
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Dentition Views (Permanent & Pediatric) -->
+                                    <div class="space-y-8 select-none">
+                                        <!-- Permanent Teeth (32) -->
+                                        <div>
+                                            <h5 class="text-xs font-extrabold text-slate-400 uppercase tracking-wider mb-4 border-l-4 border-teal-500 pl-2">Dentadura Permanente (32 Piezas)</h5>
+
+                                            <!-- Upper Row (18-11, 21-28) -->
+                                            <div class="grid grid-cols-8 sm:grid-cols-16 gap-3 justify-center" id="odontogram-permanent-upper">
+                                                <!-- Dynamic Permanent upper teeth generated in app.js -->
+                                            </div>
+                                            <!-- Lower Row (48-41, 31-38) -->
+                                            <div class="grid grid-cols-8 sm:grid-cols-16 gap-3 justify-center mt-6" id="odontogram-permanent-lower">
+                                                <!-- Dynamic Permanent lower teeth generated in app.js -->
+                                            </div>
+                                        </div>
+
+                                        <!-- Pediatric/Temporary Teeth (20) -->
+                                        <div>
+                                            <h5 class="text-xs font-extrabold text-slate-400 uppercase tracking-wider mb-4 border-l-4 border-amber-500 pl-2">Dentadura Temporal / Infantil (20 Piezas)</h5>
+                                            <!-- Upper Row (55-51, 61-65) -->
+                                            <div class="grid grid-cols-10 gap-3 justify-center max-w-xl mx-auto" id="odontogram-pediatric-upper">
+                                                <!-- Dynamic Pediatric upper teeth generated in app.js -->
+                                            </div>
+                                            <!-- Lower Row (85-81, 71-75) -->
+                                            <div class="grid grid-cols-10 gap-3 justify-center max-w-xl mx-auto mt-6" id="odontogram-pediatric-lower">
+                                                <!-- Dynamic Pediatric lower teeth generated in app.js -->
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Legend Summary info -->
+                                    <div class="grid grid-cols-2 md:grid-cols-5 gap-3 p-4 bg-slate-50 rounded-xl border border-slate-100 text-xs font-medium text-slate-500 text-center">
+                                        <div class="flex items-center justify-center gap-1.5"><span class="w-3 h-3 rounded-full bg-red-500 inline-block"></span> Caries (Rojo)</div>
+                                        <div class="flex items-center justify-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-500 inline-block"></span> Obturado (Azul)</div>
+                                        <div class="flex items-center justify-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> Endodoncia (Verde)</div>
+                                        <div class="flex items-center justify-center gap-1.5"><span class="w-3 h-3 rounded-full bg-zinc-800 inline-block"></span> Ausente (Negro)</div>
+                                        <div class="flex items-center justify-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span> Sellante (Amarillo)</div>
+                                    </div>
+                                </div>
+
+                                <!-- PANEL 3: TIMELINE OF VISITS -->
+                                <div id="panel-cr-timeline" class="space-y-4 hidden">
+                                    <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Línea de Tiempo del Historial de Visitas</span>
+                                        <button id="cr-btn-add-timeline-note" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-all">
+                                            <i class="fa-solid fa-plus"></i> Nueva Nota / Visita
+                                        </button>
+                                    </div>
+                                    <div id="cr-timeline-container" class="relative pl-6 space-y-6 before:absolute before:inset-y-0 before:left-2.5 before:w-0.5 before:bg-slate-200">
+                                        <!-- Visits will load here via app.js -->
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- Empty State if no patient is selected -->
+                        <div id="cr-empty-state" class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-100 p-12 text-center flex flex-col items-center justify-center h-full min-h-[400px]">
+                            <div class="w-16 h-16 rounded-full bg-slate-50 flex items-center justify-center text-slate-300 text-3xl mb-4">
+                                <i class="fa-solid fa-folder-open"></i>
+                            </div>
+                            <h4 class="text-lg font-bold text-slate-800">Expediente Clínico no seleccionado</h4>
+                            <p class="text-slate-500 text-sm mt-1 max-w-sm">Haga clic sobre un paciente de la lista izquierda para visualizar su expediente clínico dental, anamnesis, odontograma y tratamientos activos.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- VIEW 3: AGENDA / APPOINTMENT SCHEDULER -->
+                <!-- ========================================== -->
+                <div id="tab-agenda" class="tab-view space-y-6 hidden">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-100 pb-5">
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-800">Agenda Dental & Programador de Sillones</h3>
+                                <p class="text-xs text-slate-500">Gestione citas clínicas sin duplicidades de horarios para médicos ni sillones quirúrgicos.</p>
+                            </div>
+                            <button id="btn-add-appointment" class="px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-xl text-sm shadow-md transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-calendar-plus"></i> Programar Cita
+                            </button>
+                        </div>
+
+                        <!-- Calendar Grid Section -->
+                        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mt-6">
+                            <!-- Left: List of upcoming appointments -->
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 flex flex-col max-h-[500px]">
+                                <h4 class="text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-3">Próximas Citas Programadas</h4>
+                                <div id="agenda-upcoming-list" class="space-y-3 flex-1 overflow-y-auto">
+                                    <!-- Loaded via app.js -->
+                                </div>
+                            </div>
+
+                            <!-- Right: Daily Scheduler Visual Grid -->
+                            <div class="lg:col-span-3 space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-1">
+                                        <button id="scheduler-prev-day" class="p-2 hover:bg-slate-100 rounded-lg text-slate-600 transition-all"><i class="fa-solid fa-chevron-left"></i></button>
+                                        <h4 id="scheduler-current-date-label" class="font-bold text-slate-800 text-sm sm:text-base px-2">Cargando fecha...</h4>
+                                        <button id="scheduler-next-day" class="p-2 hover:bg-slate-100 rounded-lg text-slate-600 transition-all"><i class="fa-solid fa-chevron-right"></i></button>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-xs">
+                                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Confirmada</span>
+                                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> En Espera</span>
+                                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Atendido</span>
+                                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Cancelado</span>
+                                    </div>
+                                </div>
+
+                                <!-- Visual hour slots list (08:00 to 20:00) -->
+                                <div class="border border-slate-200 rounded-xl overflow-hidden bg-white divide-y divide-slate-100" id="scheduler-slots-container">
+                                    <!-- Hourly rows rendered in app.js -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- VIEW 4: WHATSAPP MESSAGING SYSTEM -->
+                <!-- ========================================== -->
+                <div id="tab-whatsapp" class="tab-view space-y-6 hidden">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                        <div class="border-b border-slate-100 pb-5">
+                            <h3 class="text-lg font-bold text-slate-800">Módulo de Envío y Automatización por WhatsApp (wa.me)</h3>
+                            <p class="text-xs text-slate-500">Seleccione una plantilla médica, elija un paciente de la clínica, modifique el cuerpo dinámico del mensaje y envíe directo con wa.me.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
+                            <!-- Left: Template selectors -->
+                            <div class="lg:col-span-4 space-y-3">
+                                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Plantillas de Notificación</span>
+                                <div id="wa-templates-list" class="space-y-2">
+                                    <!-- Dynamic list loaded from presets in app.js -->
+                                </div>
+                            </div>
+
+                            <!-- Right: Editor/Variables Workspace -->
+                            <div class="lg:col-span-8 bg-slate-50 p-6 rounded-xl border border-slate-100 space-y-4">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Paciente Destinatario</label>
+                                        <select id="wa-patient-select" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:ring-2 focus:ring-teal-500 outline-none transition-all">
+                                            <!-- List of patients synced in app.js -->
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Cita Vinculada (Opcional)</label>
+                                        <select id="wa-appointment-select" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:ring-2 focus:ring-teal-500 outline-none transition-all">
+                                            <!-- Matches the selected patient appointments -->
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="flex justify-between items-center mb-1">
+                                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider">Cuerpo del Mensaje Personalizado</label>
+                                        <span class="text-[10px] text-slate-400 font-semibold">Variables permitidas: {nombre_paciente}, {fecha}, {hora}, {nombre_clinica}, {doctor}</span>
+                                    </div>
+                                    <textarea id="wa-message-body" rows="6" class="w-full rounded-xl border border-slate-300 p-4 text-sm font-sans focus:ring-2 focus:ring-teal-500 outline-none transition-all" placeholder="Escriba su mensaje..."></textarea>
+                                </div>
+
+                                <!-- Realtime Preview Box -->
+                                <div class="bg-emerald-50 rounded-xl p-4 border border-emerald-100 relative">
+                                    <div class="absolute top-3 right-4 flex items-center gap-1.5 text-[10px] font-bold text-emerald-600 uppercase tracking-wider">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> Vista Previa WhatsApp
+                                    </div>
+                                    <span class="text-xs text-emerald-800 font-bold block mb-1">Texto Final Formateado:</span>
+                                    <p id="wa-message-preview" class="text-sm text-slate-700 whitespace-pre-line leading-relaxed font-sans italic">No se ha seleccionado ningún mensaje.</p>
+                                </div>
+
+                                <!-- Dispatch controls -->
+                                <div class="flex justify-end">
+                                    <button id="wa-btn-send" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm shadow-md shadow-emerald-600/10 hover:shadow-emerald-700/20 transition-all flex items-center gap-2">
+                                        <i class="fa-brands fa-whatsapp text-lg"></i>
+                                        Enviar Mensaje vía WhatsApp
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- VIEW 5: BILLING & TREATMENT BUDGETS -->
+                <!-- ========================================== -->
+                <div id="tab-billing" class="tab-view space-y-6 hidden">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-100 pb-5">
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-800">Presupuestos, Facturas e Ingresos</h3>
+                                <p class="text-xs text-slate-500">Diseñe planes de tratamiento clínico, cotice procedimientos dentales por diente, y emita comprobantes listos para imprimir.</p>
+                            </div>
+                            <button id="btn-create-budget" class="px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-xl text-sm shadow-md transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-file-circle-plus"></i> Crear Nuevo Presupuesto
+                            </button>
+                        </div>
+
+                        <!-- Budgets List and invoice view -->
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+                            <!-- Left budgets tracking table -->
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 flex flex-col max-h-[520px]">
+                                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-3">Historial de Presupuestos</span>
+                                <div id="billing-budgets-list" class="space-y-3 flex-1 overflow-y-auto">
+                                    <!-- Dynamic budget cards loaded via app.js -->
+                                </div>
+                            </div>
+
+                            <!-- Right details invoice / Print sheet -->
+                            <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-6 flex flex-col space-y-4" id="billing-detail-panel">
+                                <div id="billing-detail-empty" class="text-center py-12 flex flex-col items-center justify-center h-full">
+                                    <i class="fa-solid fa-receipt text-slate-300 text-4xl mb-3"></i>
+                                    <h4 class="font-bold text-slate-800 text-sm">Ningún documento seleccionado</h4>
+                                    <p class="text-xs text-slate-400 mt-1">Seleccione un presupuesto del listado para ver su desglose, transformarlo en factura oficial o imprimirlo.</p>
+                                </div>
+
+                                <!-- Actual Bill/Invoice details content (Hidden initially) -->
+                                <div id="invoice-printable-area" class="hidden space-y-6">
+                                    <!-- Header Clinic Details -->
+                                    <div class="flex justify-between items-start border-b border-slate-200 pb-4">
+                                        <div>
+                                            <h4 id="inv-clinic-name" class="text-lg font-bold text-teal-600">Nombre de Clínica</h4>
+                                            <p id="inv-doctor" class="text-xs text-slate-500">Odontólogo: Dr...</p>
+                                            <p id="inv-license" class="text-[10px] text-slate-400">Cédula: ...</p>
+                                            <p id="inv-address" class="text-[10px] text-slate-400">Dir: ...</p>
+                                        </div>
+                                        <div class="text-right">
+                                            <span id="inv-status-badge" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-700">Presupuesto</span>
+                                            <p class="text-sm font-extrabold text-slate-800 mt-2" id="inv-serial">#PRE-000</p>
+                                            <p class="text-[10px] text-slate-500" id="inv-date">Fecha: ...</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Patient data -->
+                                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-100 text-xs grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                        <p><span class="font-bold text-slate-500">Paciente:</span> <span id="inv-patient-name" class="text-slate-800 font-semibold">...</span></p>
+                                        <p><span class="font-bold text-slate-500">Contacto:</span> <span id="inv-patient-phone" class="text-slate-800">...</span></p>
+                                    </div>
+
+                                    <!-- Itemized table -->
+                                    <div class="overflow-x-auto">
+                                        <table class="w-full text-xs text-left text-slate-500">
+                                            <thead class="text-[10px] text-slate-400 uppercase tracking-wider border-b border-slate-100">
+                                                <tr>
+                                                    <th class="py-2">Tratamiento / Concepto</th>
+                                                    <th class="py-2 text-center">Diente (FDI)</th>
+                                                    <th class="py-2 text-right">Costo Unitario</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="inv-table-body" class="divide-y divide-slate-100 text-slate-700">
+                                                <!-- Dynamic invoice rows loaded in app.js -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <!-- Totals summary block -->
+                                    <div class="border-t border-slate-200 pt-4 flex flex-col items-end space-y-1">
+                                        <div class="flex justify-between w-48 text-xs text-slate-500">
+                                            <span>Subtotal:</span>
+                                            <span id="inv-subtotal">$ 0.00</span>
+                                        </div>
+                                        <div class="flex justify-between w-48 text-sm font-bold text-slate-800 border-t border-slate-100 pt-1">
+                                            <span>Total:</span>
+                                            <span id="inv-total" class="text-teal-600 font-extrabold">$ 0.00</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Actions button row (Non-printable) -->
+                                    <div class="border-t border-slate-100 pt-4 flex flex-wrap justify-between items-center gap-2" id="invoice-actions-footer">
+                                        <button id="inv-btn-convert-factura" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white font-semibold rounded-lg text-xs transition-all flex items-center gap-1.5 shadow-sm">
+                                            <i class="fa-solid fa-file-invoice"></i> Convertir a Factura Cobrada
+                                        </button>
+                                        <div class="flex items-center gap-2">
+                                            <button id="inv-btn-print" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white font-semibold rounded-lg text-xs transition-all flex items-center gap-1.5 shadow-sm">
+                                                <i class="fa-solid fa-print"></i> Imprimir / PDF
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- VIEW 6: GENERAL CONFIGURATION -->
+                <!-- ========================================== -->
+                <div id="tab-config" class="tab-view space-y-6 hidden">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 max-w-4xl">
+                        <div class="border-b border-slate-100 pb-5">
+                            <h3 class="text-lg font-bold text-slate-800">Configuración General del Sistema</h3>
+                            <p class="text-xs text-slate-500">Administre y modifique las variables, logotipos, formatos de moneda y datos informativos de su clínica dental.</p>
+                        </div>
+
+                        <form id="config-settings-form" class="space-y-6 mt-6">
+                            <!-- Section 1 -->
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 border-l-4 border-teal-500 pl-2">Información del Consultorio</h4>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre Dental</label>
+                                        <input type="text" id="cfg-clinic-name" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-teal-500 outline-none transition-all">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">Médico Responsable</label>
+                                        <input type="text" id="cfg-doctor-name" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-teal-500 outline-none transition-all">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">Cédula Profesional/Licencia</label>
+                                        <input type="text" id="cfg-clinic-license" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-teal-500 outline-none transition-all">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">Dirección del Consultorio</label>
+                                        <input type="text" id="cfg-clinic-address" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-teal-500 outline-none transition-all">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">Teléfono</label>
+                                        <input type="text" id="cfg-clinic-phone" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-teal-500 outline-none transition-all">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">WhatsApp de Envío</label>
+                                        <input type="text" id="cfg-clinic-whatsapp" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-teal-500 outline-none transition-all">
+                                        <p class="text-[9px] text-slate-400 mt-1">Ingresar solo dígitos sin signos. Ej: 34600000000.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Section 2 -->
+                            <div class="border-t border-slate-100 pt-6">
+                                <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 border-l-4 border-teal-500 pl-2">Símbolos de Moneda y Formatos</h4>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">Símbolo</label>
+                                        <input type="text" id="cfg-currency-symbol" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-teal-500 outline-none transition-all">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">Separador de Decimales</label>
+                                        <select id="cfg-currency-dec" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-teal-500 outline-none transition-all">
+                                            <option value=".">Punto (.)</option>
+                                            <option value=",">Coma (,)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">Separador de Miles</label>
+                                        <select id="cfg-currency-thousand" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-teal-500 outline-none transition-all">
+                                            <option value=",">Coma (,)</option>
+                                            <option value=".">Punto (.)</option>
+                                            <option value=" ">Espacio ( )</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Save actions -->
+                            <div class="border-t border-slate-100 pt-4 flex justify-between items-center">
+                                <button type="button" id="cfg-btn-reset-demo" class="px-4 py-2 border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold rounded-lg transition-all">
+                                    <i class="fa-solid fa-triangle-exclamation"></i> Reestablecer Datos Iniciales de Demostración
+                                </button>
+                                <button type="submit" class="px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl text-xs shadow-md shadow-teal-600/10 hover:shadow-teal-700/20 transition-all">
+                                    Guardar Cambios de Configuración
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Core Logic SPA app.js link -->
+    <script src="app.js"></script>
+</body>
+</html>
